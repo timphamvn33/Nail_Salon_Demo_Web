@@ -1,6 +1,9 @@
 import { useEffect } from 'react'
 import { BookingDrawer } from './components/booking/BookingDrawer'
 import { AuthPage } from './components/auth/AuthPage'
+import { JoinPrompt } from './components/auth/JoinPrompt'
+import { DesignsPage } from './components/designs/DesignsPage'
+import { MenuPage } from './components/menu/MenuPage'
 import { DemoSetupModal } from './components/demo/DemoSetupModal'
 import { DemoSwitcherPill } from './components/demo/DemoSwitcherPill'
 import { AnnouncementBar } from './components/layout/AnnouncementBar'
@@ -23,13 +26,14 @@ import { ClientDirectory } from './components/owner/ClientDirectory'
 import { OwnerDashboard, VoucherEditor } from './components/owner/OwnerDashboard'
 import { Toaster } from './components/ui/Toaster'
 import { VoucherWallet } from './components/vouchers/VoucherWallet'
+import { useRoute } from './lib/route'
 import { formatPhone } from './lib/utils'
 import { useCurrentUser } from './store/useAuthStore'
 import { SAMPLE_PRESET, useDemoStore, useSalon } from './store/useDemoStore'
 
 export default function App() {
   const salon = useSalon()
-  const configured = useDemoStore((s) => !!s.salon)
+  const { page } = useRoute()
   const user = useCurrentUser()
 
   // Presenter shortcut: ?salon=Name&city=City,%20ST&address=...&phone=... (or ?demo=sample) pre-brands the site.
@@ -45,20 +49,24 @@ export default function App() {
         phone: formatPhone(q.get('phone') ?? SAMPLE_PRESET.phone),
       })
     } else return
-    window.history.replaceState(null, '', window.location.pathname)
+    window.history.replaceState(null, '', window.location.pathname + window.location.hash)
   }, [])
 
   useEffect(() => {
-    document.title = configured ? `${salon.name} — Nail Atelier in ${salon.cityState}` : 'Personalize Your Salon Demo'
-  }, [configured, salon.name, salon.cityState])
+    document.title = `${salon.name} — Nail Atelier in ${salon.cityState}`
+  }, [salon.name, salon.cityState])
 
   return (
     <>
       <SmoothScroll />
-      <div className={configured && user ? '' : 'pointer-events-none select-none blur-[2px]'} aria-hidden={!configured || !user}>
-        <AnnouncementBar />
+      <div>
+        {page === 'home' && <AnnouncementBar />}
         <Header />
         <main>
+          {page === 'menu' && <MenuPage />}
+          {page === 'designs' && <DesignsPage />}
+          {page === 'home' && (
+            <>
           <EventSpotlight />
           <Hero />
           <Services />
@@ -68,8 +76,10 @@ export default function App() {
           <About />
           <Journal />
           <Contact />
+            </>
+          )}
         </main>
-        <Footer />
+        {page === 'home' && <Footer />}
       </div>
       <BookingDrawer />
       <VoucherWallet />
@@ -77,10 +87,11 @@ export default function App() {
       <VoucherEditor />
       <EventStudio />
       <ClientDirectory />
+      <JoinPrompt />
       <AuthPage />
       <LightboxModal />
       <ArticleModal />
-      {user && <DemoSetupModal />}
+      {user?.role === 'owner' && <DemoSetupModal />}
       {user?.role === 'owner' && <DemoSwitcherPill />}
       <Toaster />
     </>

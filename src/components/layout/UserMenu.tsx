@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bell, CalendarDays, LogOut, PartyPopper, Percent, Sparkles, Store, Ticket, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { goTo } from '../../lib/route'
 import { cn } from '../../lib/utils'
 import { useAuthStore, useCurrentUser, useMyNotifications, type NotificationKind } from '../../store/useAuthStore'
 import { toast } from '../../store/useUIStore'
@@ -71,7 +72,7 @@ export function NotificationBell() {
                           setWalletOpen(true)
                         } else if (n.eventId) {
                           setOpen(false)
-                          window.scrollTo({ top: 0, behavior: 'smooth' })
+                          goTo('')
                         } else toast({ title: n.title, body: n.body })
                       }}
                       className={cn('flex w-full gap-3 border-b border-hairline px-5 py-4 text-left transition hover:bg-silk', isNew && 'bg-gold/[0.07]')}

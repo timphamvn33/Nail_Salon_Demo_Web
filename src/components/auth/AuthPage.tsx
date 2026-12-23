@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Store, User as UserIcon } from 'lucide-react'
+import { ArrowRight, Store, User as UserIcon, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -52,10 +52,10 @@ const DEMO = {
 
 export function AuthPage() {
   const user = useCurrentUser()
-  const { signUp, logIn } = useAuthStore()
+  const { signUp, logIn, authOpen, setAuthOpen } = useAuthStore()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [role, setRole] = useState<'client' | 'owner'>('client')
-  if (user) return null
+  if (user || !authOpen) return null
 
   const demo = async (r: 'owner' | 'client') => {
     const d = DEMO[r]
@@ -91,7 +91,10 @@ export function AuthPage() {
             </div>
           </div>
 
-          <div className="p-7 sm:p-10">
+          <div className="relative p-6 sm:p-10">
+            <button onClick={() => setAuthOpen(false)} aria-label="Close" className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-hairline transition hover:bg-espresso hover:text-alabaster">
+              <X size={16} strokeWidth={1.25} />
+            </button>
             <div className="inline-flex rounded-full border border-hairline p-1 text-[11px] uppercase tracking-[0.16em]">
               {(['login', 'signup'] as const).map((m) => (
                 <button key={m} onClick={() => setMode(m)} className={cn('rounded-full px-5 py-2 transition', mode === m ? 'bg-espresso text-alabaster' : 'text-stone hover:text-ink')}>
@@ -124,6 +127,12 @@ export function AuthPage() {
                 )}
               </motion.div>
             </AnimatePresence>
+            {/* the dark side panel is hidden on phones, so the presenter shortcuts repeat here */}
+            <div className="mt-7 flex flex-wrap items-center gap-2 border-t border-hairline pt-4 text-xs text-stone md:hidden">
+              <span>Demo:</span>
+              <button onClick={() => demo('owner')} className="rounded-full border border-hairline px-3 py-1.5">Try as Owner</button>
+              <button onClick={() => demo('client')} className="rounded-full border border-hairline px-3 py-1.5">Try as Client</button>
+            </div>
           </div>
         </div>
       </div>
@@ -194,7 +203,7 @@ function PhoneInput({ reg }: { reg: ReturnType<ReturnType<typeof useForm<{ phone
   )
 }
 
-function ClientForm() {
+export function ClientForm() {
   const signUp = useAuthStore((s) => s.signUp)
   const [err, setErr] = useState('')
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<typeof clientSchema>>({ resolver: zodResolver(clientSchema) })
