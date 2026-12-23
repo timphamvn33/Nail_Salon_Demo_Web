@@ -69,20 +69,20 @@ export function AuthPage() {
       <div className="pointer-events-none absolute -right-32 bottom-0 h-[380px] w-[380px] rounded-full bg-blush/30 blur-[120px]" />
       <div className="relative flex min-h-full items-center justify-center p-3 sm:p-6">
         <div className="grid w-full max-w-[980px] overflow-hidden rounded-[28px] border border-white/15 bg-alabaster shadow-[0_40px_120px_-20px_rgba(0,0,0,.6)] md:grid-cols-[0.85fr_1.15fr]">
-          <div className="relative hidden flex-col justify-between bg-espresso p-10 text-alabaster md:flex">
+          <div className="relative flex flex-col justify-between gap-3 overflow-hidden bg-espresso p-6 text-alabaster md:p-10">
             <div className="grain absolute inset-0" />
             <div className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full border border-gold/20" />
             <div className="absolute -bottom-10 -right-10 h-44 w-44 rounded-full border border-gold/30" />
             <p className="eyebrow relative text-gold">Nail Atelier</p>
             <div className="relative">
-              <p className="display text-5xl leading-[1.05]">
+              <p className="display text-3xl leading-[1.05] md:text-5xl">
                 Sculpted artistry, <span className="italic text-gold">your account.</span>
               </p>
-              <p className="mt-5 max-w-xs text-sm leading-relaxed text-alabaster/60">
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-alabaster/70 md:mt-5 md:max-w-xs">
                 Guests collect vouchers and news from their favourite salon. Owners design discounts and send them to every client in one tap.
               </p>
             </div>
-            <div className="relative space-y-2 text-xs text-alabaster/50">
+            <div className="relative hidden space-y-2 text-xs text-alabaster/50 md:block">
               <p className="eyebrow text-alabaster/40">Presenter shortcuts</p>
               <div className="flex gap-2">
                 <button onClick={() => demo('owner')} className="rounded-full border border-white/20 px-3 py-1.5 text-alabaster/80 transition hover:border-gold hover:text-gold">Try as Owner</button>

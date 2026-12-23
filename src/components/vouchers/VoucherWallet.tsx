@@ -1,6 +1,6 @@
 import { Copy, Ticket } from 'lucide-react'
-import { copyText } from '../../lib/utils'
-import { isExpired, useAuthStore } from '../../store/useAuthStore'
+import { cn, copyText } from '../../lib/utils'
+import { isExpired, useAuthStore, useCurrentUser, voucherLock } from '../../store/useAuthStore'
 import { useBookingStore } from '../../store/useBookingStore'
 import { toast } from '../../store/useUIStore'
 import { Modal } from '../ui/Overlay'
@@ -11,6 +11,7 @@ export function VoucherWallet() {
   const setOpen = useAuthStore((s) => s.setWalletOpen)
   const vouchers = useAuthStore((s) => s.vouchers)
   const openDrawer = useBookingStore((s) => s.openDrawer)
+  const user = useCurrentUser()
   const live = vouchers.filter((v) => !isExpired(v))
 
   return (
@@ -27,11 +28,15 @@ export function VoucherWallet() {
           <p className="mt-8 rounded-2xl border border-dashed border-hairline p-8 text-center text-sm text-stone">No vouchers yet. When a salon sends a discount it will appear here and under the bell.</p>
         ) : (
           <div className="mt-8 grid gap-5 sm:grid-cols-2">
-            {live.map((v) => (
+            {live.map((v) => {
+              const lock = voucherLock(v, user)
+              return (
               <div key={v.id}>
-                <VoucherCard {...v} />
+                <VoucherCard {...v} code={lock ? '••••••' : v.code} className={cn(lock && 'select-none opacity-50 grayscale')} />
+                {lock && <p className="mt-2 text-center text-xs text-stone">{lock}</p>}
                 <div className="mt-3 flex gap-2">
                   <button
+                    disabled={!!lock}
                     className="btn-pill btn-outline flex-1"
                     onClick={async () => {
                       await copyText(v.code)
@@ -41,6 +46,7 @@ export function VoucherWallet() {
                     <Copy size={13} strokeWidth={1.25} /> Copy
                   </button>
                   <button
+                    disabled={!!lock}
                     className="btn-pill btn-dark flex-1"
                     onClick={() => {
                       setOpen(false)
@@ -52,7 +58,8 @@ export function VoucherWallet() {
                   </button>
                 </div>
               </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </div>

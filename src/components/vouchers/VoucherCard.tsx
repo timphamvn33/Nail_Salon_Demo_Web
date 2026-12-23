@@ -1,6 +1,6 @@
 import { Scissors, Sparkles } from 'lucide-react'
 import { cn } from '../../lib/utils'
-import type { VoucherTheme } from '../../store/useAuthStore'
+import type { VoucherAudience, VoucherTheme } from '../../store/useAuthStore'
 
 export const THEMES: Record<VoucherTheme, { label: string; card: string; accent: string; muted: string; swatch: string }> = {
   champagne: { label: 'Champagne', card: 'bg-gradient-to-br from-[#F6EBD0] via-[#E8D4A2] to-[#C5A059] text-espresso', accent: 'text-[#7A5C1E]', muted: 'text-espresso/60', swatch: 'bg-[#E3CFA4]' },
@@ -9,10 +9,10 @@ export const THEMES: Record<VoucherTheme, { label: string; card: string; accent:
   sage: { label: 'Sage', card: 'bg-gradient-to-br from-[#E6EDDD] via-[#C9D8BC] to-[#A5BC95] text-espresso', accent: 'text-[#3F5A31]', muted: 'text-espresso/60', swatch: 'bg-[#B9CCA9]' },
 }
 
-type Props = { shopName: string; title: string; pct: number; code: string; note: string; expires: string; theme: VoucherTheme; className?: string }
+type Props = { shopName: string; title: string; pct: number; code: string; note: string; expires: string; theme: VoucherTheme; audience?: VoucherAudience; className?: string }
 
 /** The designed voucher: used in the owner's live preview and in the client's wallet. */
-export function VoucherCard({ shopName, title, pct, code, note, expires, theme, className }: Props) {
+export function VoucherCard({ shopName, title, pct, code, note, expires, theme, audience, className }: Props) {
   const t = THEMES[theme]
   const date = expires ? new Date(expires + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
   return (
@@ -23,6 +23,9 @@ export function VoucherCard({ shopName, title, pct, code, note, expires, theme, 
         <p className="text-[10px] uppercase tracking-[0.3em] opacity-70">{shopName || 'Your salon'}</p>
         <Sparkles size={16} strokeWidth={1.25} className={t.accent} />
       </div>
+      {audience && audience !== 'everyone' && (
+        <p className="relative mt-4 inline-block rounded-full border border-current/40 px-3 py-1 text-[9.5px] uppercase tracking-[0.18em]">{audience === 'birthday' ? 'Birthday treat' : 'Members only'}</p>
+      )}
       <p className="relative mt-5 font-serif text-[3.4rem] leading-none">
         {pct || 0}
         <span className="text-3xl">% </span>

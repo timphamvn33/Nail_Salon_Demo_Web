@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, CalendarPlus, Check, ChevronLeft, ChevronRight, 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { lookupPromo } from '../../store/useAuthStore'
+import { lookupPromo, useAuthStore, useCurrentUser, voucherLock } from '../../store/useAuthStore'
 import { serviceById, useCatalogStore } from '../../store/useCatalogStore'
 import { cn, downloadIcs, formatPhone, hash, HOURS, hourLabel, img, minutesLabel, money, telHref } from '../../lib/utils'
 import { useBookingStore, type Guest } from '../../store/useBookingStore'
@@ -31,6 +31,7 @@ const fmtDate = (k: string) => fromKey(k).toLocaleDateString('en-US', { weekday:
 function useTotals() {
   const { serviceIds, promo } = useBookingStore()
   const menu = useCatalogStore((s) => s.services)
+  const user = useCurrentUser() // member-only codes stop counting on sign-out
   return useMemo(() => {
     const services = serviceIds.map(serviceById).filter(Boolean) as NonNullable<ReturnType<typeof serviceById>>[]
     const subtotal = services.reduce((n, s) => n + s.price, 0)
@@ -38,7 +39,7 @@ function useTotals() {
     const pct = lookupPromo(promo)?.pct ?? 0
     const discount = Math.round(subtotal * pct) / 100
     return { services, subtotal, minutes, discount, total: subtotal - discount, pct }
-  }, [serviceIds, promo, menu])
+  }, [serviceIds, promo, menu, user])
 }
 
 function slotsFor(dateKey: string, artistId: string | null, minutes: number) {
@@ -269,7 +270,10 @@ function StepDetails({ onValid, formId }: { onValid: (g: Guest) => void; formId:
       setCodeErr('')
       toast({ title: `${c} applied`, body: found.label, tone: 'gold' })
     } else {
-      setCodeErr('That code isn’t recognised or has expired.')
+      const { vouchers, users, currentId } = useAuthStore.getState()
+      const v = vouchers.find((x) => x.code === c.trim().toUpperCase())
+      const lock = v && voucherLock(v, users.find((u) => u.id === currentId) ?? null)
+      setCodeErr(lock ? `${lock}. ${currentId ? '' : 'Sign in or create an account to use it.'}` : 'That code isn’t recognised or has expired.')
     }
   }
 

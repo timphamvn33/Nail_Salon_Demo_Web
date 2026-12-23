@@ -25,6 +25,9 @@ export type User = {
 
 export type VoucherTheme = 'champagne' | 'blush' | 'espresso' | 'sage'
 
+/** Who may use a voucher. "members" and "birthday" need an account. */
+export type VoucherAudience = 'everyone' | 'members' | 'birthday'
+
 export type Voucher = {
   id: string
   ownerId: string
@@ -35,6 +38,8 @@ export type Voucher = {
   note: string
   expires: string // yyyy-mm-dd
   theme: VoucherTheme
+  /** Missing on vouchers saved before this option existed: treated as "everyone". */
+  audience?: VoucherAudience
   createdAt: number
 }
 
@@ -217,7 +222,8 @@ export const useAuthStore = create<AuthState>()(
           createdAt: Date.now(),
           readBy: [me.id],
         }
-        const email = mailAll(get(), me.id, `${voucher.shopName}: ${voucher.pct}% off — ${voucher.title}`, `${voucher.note ? voucher.note + '\n\n' : ''}Your voucher code: ${voucher.code}\nValid until ${voucher.expires}.\n\nBook online and enter the code at checkout.`)
+        const to = voucher.audience === 'birthday' ? { users: get().users.filter((u) => inBirthdayMonth(u)) } : get()
+        const email = mailAll(to, me.id, `${voucher.shopName}: ${voucher.pct}% off — ${voucher.title}`, `${voucher.note ? voucher.note + '\n\n' : ''}Your voucher code: ${voucher.code}\nValid until ${voucher.expires}.\n\nBook online and enter the code at checkout.`)
         set({ vouchers: [voucher, ...get().vouchers], notifications: [note, ...get().notifications], emails: [email, ...get().emails] })
         return voucher
       },
@@ -320,18 +326,34 @@ export const useCurrentUser = () => useAuthStore(selectUser)
 export const useMyNotifications = () => {
   const user = useCurrentUser()
   const all = useAuthStore((s) => s.notifications)
+  const vouchers = useAuthStore((s) => s.vouchers)
   if (!user) return []
-  return all.filter((n) => (user.role === 'client' ? true : n.ownerId === user.id)).sort((a, b) => b.createdAt - a.createdAt)
+  // a birthday voucher is only announced to a member during their birthday month
+  const notYet = (n: AppNotification) => vouchers.some((v) => v.id === n.voucherId && v.audience === 'birthday') && !inBirthdayMonth(user)
+  return all.filter((n) => (user.role === 'client' ? !notYet(n) : n.ownerId === user.id)).sort((a, b) => b.createdAt - a.createdAt)
 }
 
 export const isExpired = (v: { expires: string }) => new Date(v.expires + 'T23:59:59') < new Date()
+
+export const inBirthdayMonth = (u: { birthday: string }, now = new Date()) => !!u.birthday && new Date(u.birthday + 'T12:00:00').getMonth() === now.getMonth()
+
+/** Why this person can't use the voucher right now, or null if they can. Owners are never locked out. */
+export function voucherLock(v: { audience?: VoucherAudience }, user: User | null): string | null {
+  if (!v.audience || v.audience === 'everyone' || user?.role === 'owner') return null
+  if (!user) return v.audience === 'birthday' ? 'Birthday treat for members' : 'Members only'
+  if (v.audience === 'birthday' && !inBirthdayMonth(user)) {
+    return `Unlocks in your birthday month (${new Date(user.birthday + 'T12:00:00').toLocaleDateString('en-US', { month: 'long' })})`
+  }
+  return null
+}
 
 /** Resolves static promo codes plus owner-created vouchers (used by the booking drawer). */
 export function lookupPromo(code: string | null | undefined): { pct: number; label: string } | null {
   if (!code) return null
   const c = code.trim().toUpperCase()
   if (PROMO_CODES[c]) return PROMO_CODES[c]
-  const v = useAuthStore.getState().vouchers.find((x) => x.code === c && !isExpired(x))
+  const state = useAuthStore.getState()
+  const v = state.vouchers.find((x) => x.code === c && !isExpired(x) && !voucherLock(x, selectUser(state)))
   if (v) return { pct: v.pct, label: `${v.shopName} · ${v.title} · ${v.pct}% off` }
   const e = useAuthStore.getState().events.find((x) => x.code === c && x.pct && isEventLive(x))
   return e ? { pct: e.pct!, label: `${e.shopName} · ${e.title} · ${e.pct}% off` } : null

@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion'
-import { Check, Copy, Crown, Gift, Pencil } from 'lucide-react'
+import { Check, Copy, Crown, Gift, Lock, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { MEMBERSHIPS, PROMOS } from '../../data/salonData'
 import { cn, copyText, money } from '../../lib/utils'
-import { isExpired, useAuthStore, useCurrentUser } from '../../store/useAuthStore'
+import { isExpired, useAuthStore, useCurrentUser, voucherLock } from '../../store/useAuthStore'
 import { useBookingStore } from '../../store/useBookingStore'
 import { useSalon } from '../../store/useDemoStore'
 import { toast } from '../../store/useUIStore'
@@ -16,6 +16,7 @@ export function Promotions() {
   const [copied, setCopied] = useState<string | null>(null)
   const user = useCurrentUser()
   const setEditVoucherId = useAuthStore((s) => s.setEditVoucherId)
+  const setAuthOpen = useAuthStore((s) => s.setAuthOpen)
   // Clients see live vouchers only; the owner also keeps their expired ones so they can renew them.
   const vouchers = useAuthStore((s) => s.vouchers).filter((v) => !isExpired(v) || v.ownerId === user?.id)
 
@@ -36,17 +37,25 @@ export function Promotions() {
 
         {vouchers.length > 0 && (
         <div className="mt-14 flex flex-wrap justify-center gap-5">
-          {vouchers.map((v) => (
+          {vouchers.map((v) => {
+            const lock = voucherLock(v, user)
+            const off = !!lock || isExpired(v)
+            return (
             <div key={v.id} className="flex w-full flex-col md:w-[calc((100%-2.5rem)/3)]">
-              <VoucherCard {...v} className="flex-1" />
+              <VoucherCard {...v} code={lock ? '••••••' : v.code} className={cn('flex-1', lock && 'select-none opacity-50 grayscale')} />
+              {lock && (
+                <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-xs text-stone">
+                  <Lock size={12} strokeWidth={1.5} /> {lock}
+                </p>
+              )}
               {isExpired(v) && <p className="mt-2 text-center text-xs text-[#A2484F]">Expired. Clients can’t see this one.</p>}
               <div className="mt-3 flex gap-2">
-                <button onClick={() => copy(v.code)} className="btn-pill btn-outline flex-1">
+                <button disabled={!!lock} onClick={() => copy(v.code)} className="btn-pill btn-outline flex-1">
                   {copied === v.code ? <Check size={13} strokeWidth={1.5} /> : <Copy size={13} strokeWidth={1.25} />}
                   {copied === v.code ? 'Copied' : 'Copy Code'}
                 </button>
                 <button
-                  disabled={isExpired(v)}
+                  disabled={off}
                   onClick={() => {
                     openDrawer({ promo: v.code })
                     toast({ title: 'Offer claimed', body: `${v.code} will be applied at checkout.`, tone: 'gold' })
@@ -56,13 +65,19 @@ export function Promotions() {
                   Claim Offer
                 </button>
               </div>
+              {!user && lock && (
+                <button onClick={() => setAuthOpen(true)} className="mt-3 text-center text-xs text-ink underline">
+                  Create a free account to unlock
+                </button>
+              )}
               {user?.role === 'owner' && v.ownerId === user.id && (
                 <button onClick={() => setEditVoucherId(v.id)} className="btn-pill btn-outline mt-2 w-full">
                   <Pencil size={13} strokeWidth={1.25} /> Edit voucher
                 </button>
               )}
             </div>
-          ))}
+            )
+          })}
         </div>
         )}
 

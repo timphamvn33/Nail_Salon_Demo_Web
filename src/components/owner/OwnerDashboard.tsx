@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { cn } from '../../lib/utils'
-import { isCodeTaken, useAuthStore, useCurrentUser, type NotificationKind, type Voucher, type VoucherTheme } from '../../store/useAuthStore'
+import { isCodeTaken, useAuthStore, useCurrentUser, type NotificationKind, type Voucher, type VoucherAudience, type VoucherTheme } from '../../store/useAuthStore'
 import { toast } from '../../store/useUIStore'
 import { Modal } from '../ui/Overlay'
 import { THEMES, VoucherCard } from '../vouchers/VoucherCard'
@@ -19,6 +19,12 @@ const voucherSchema = z.object({
   expires: z.string().min(1, 'Choose an end date').refine((v) => v >= inDays(0), 'End date must be today or later'),
 })
 type VoucherForm = z.infer<typeof voucherSchema>
+
+const AUDIENCES: { id: VoucherAudience; label: string; hint: string }[] = [
+  { id: 'everyone', label: 'Everyone', hint: 'Anyone can use it, with or without an account.' },
+  { id: 'members', label: 'Members only', hint: 'Loyalty customers: anyone who has created an account. Guests see it greyed out.' },
+  { id: 'birthday', label: 'Birthday treat', hint: 'Members only, unlocked during their birthday month. Set a long “Valid until” date so it covers the year.' },
+]
 
 const annSchema = z.object({
   kind: z.enum(['event', 'special']),
@@ -100,7 +106,8 @@ function VoucherComposer({ shopName, editing, onDone }: { shopName: string; edit
   const updateVoucher = useAuthStore((s) => s.updateVoucher)
   const createVoucher = useAuthStore((s) => s.createVoucher)
   const [theme, setTheme] = useState<VoucherTheme>(editing?.theme ?? 'champagne')
-  const { register, handleSubmit, watch, reset, setError, formState: { errors } } = useForm<VoucherForm>({
+  const [audience, setAudience] = useState<VoucherAudience>(editing?.audience ?? 'everyone')
+  const { register, handleSubmit, watch, reset, setError, setValue, formState: { errors } } = useForm<VoucherForm>({
     resolver: zodResolver(voucherSchema) as never,
     defaultValues: editing
       ? { title: editing.title, pct: editing.pct, code: editing.code, note: editing.note, expires: editing.expires }
@@ -115,14 +122,15 @@ function VoucherComposer({ shopName, editing, onDone }: { shopName: string; edit
         const code = d.code.toUpperCase()
         if (isCodeTaken(code, editing?.id)) return setError('code', { message: 'That code is already in use' })
         if (editing) {
-          if (!updateVoucher(editing.id, { title: d.title, pct: d.pct, code, note: d.note, expires: d.expires, theme })) return
+          if (!updateVoucher(editing.id, { title: d.title, pct: d.pct, code, note: d.note, expires: d.expires, theme, audience })) return
           toast({ title: 'Voucher updated', body: `${code} now shows your changes.`, tone: 'gold' })
           onDone?.()
           return
         }
-        const made = createVoucher({ title: d.title, pct: d.pct, code, note: d.note, expires: d.expires, theme })
+        const made = createVoucher({ title: d.title, pct: d.pct, code, note: d.note, expires: d.expires, theme, audience })
         if (!made) return
-        toast({ title: 'Voucher sent to all clients', body: `${made.code} is in every wallet and bell, and emailed to ${useAuthStore.getState().users.filter((u) => u.role === 'client').length} client(s).`, tone: 'gold' })
+        const mailed = useAuthStore.getState().emails[0]?.to.length ?? 0
+        toast({ title: 'Voucher sent', body: `${made.code} emailed to ${mailed} client(s)${audience === 'birthday' ? ' with a birthday this month; others unlock it in theirs' : ''}.`, tone: 'gold' })
         reset({ title: '', pct: 10, code: '', note: '', expires: inDays(30) })
       })}
     >
@@ -154,14 +162,34 @@ function VoucherComposer({ shopName, editing, onDone }: { shopName: string; edit
             <input className="lux-input" {...register('note')} />
           </F>
         </div>
+        <div className="sm:col-span-2">
+          <span className="eyebrow text-stone">Who can use it</span>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {AUDIENCES.map((a) => (
+              <button
+                type="button"
+                key={a.id}
+                aria-pressed={audience === a.id}
+                onClick={() => {
+                  setAudience(a.id)
+                  if (a.id === 'birthday' && !editing) setValue('expires', inDays(365))
+                }}
+                className={cn('rounded-full border px-4 py-2 text-[11px] uppercase tracking-[0.12em] transition', audience === a.id ? 'border-espresso bg-espresso text-alabaster' : 'border-hairline hover:border-ink')}
+              >
+                {a.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-stone">{AUDIENCES.find((a) => a.id === audience)!.hint}</p>
+        </div>
         <button type="submit" className="btn-pill btn-dark sm:col-span-2">
           {editing ? <Save size={14} strokeWidth={1.25} /> : <Send size={14} strokeWidth={1.25} />}
-          {editing ? 'Save changes' : 'Design & send to all clients'}
+          {editing ? 'Save changes' : 'Design & send'}
         </button>
       </div>
       <div>
         <p className="eyebrow text-stone">Live preview</p>
-        <VoucherCard className="mt-3" shopName={shopName} title={v.title} pct={Number(v.pct)} code={String(v.code ?? '').toUpperCase()} note={v.note} expires={v.expires} theme={theme} />
+        <VoucherCard className="mt-3" shopName={shopName} title={v.title} pct={Number(v.pct)} code={String(v.code ?? '').toUpperCase()} note={v.note} expires={v.expires} theme={theme} audience={audience} />
       </div>
     </form>
   )
