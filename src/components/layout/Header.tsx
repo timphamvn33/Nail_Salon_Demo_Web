@@ -1,18 +1,17 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, ShoppingBag, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { cn, scrollToId } from '../../lib/utils'
 import { useBookingStore } from '../../store/useBookingStore'
-import { useCartStore } from '../../store/useCartStore'
 import { useSalon } from '../../store/useDemoStore'
 import { useUIStore } from '../../store/useUIStore'
 import { Magnetic } from '../ui/Magnetic'
+import { NotificationBell, ProfileMenu } from './UserMenu'
 
 export const NAV = [
   { id: 'services', label: 'Services' },
   { id: 'studio', label: 'Nail Studio' },
   { id: 'lookbook', label: 'Lookbook' },
-  { id: 'boutique', label: 'Boutique' },
   { id: 'journal', label: 'Journal' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
@@ -29,8 +28,6 @@ export function Wordmark({ className, light }: { className?: string; light?: boo
 }
 
 export function Header() {
-  const count = useCartStore((s) => s.lines.reduce((n, l) => n + l.qty, 0))
-  const setCart = useCartStore((s) => s.setOpen)
   const openBooking = useBookingStore((s) => s.openDrawer)
   const { mobileMenu, setMobileMenu } = useUIStore()
   const [scrolled, setScrolled] = useState(false)
@@ -77,21 +74,13 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <button onClick={() => setCart(true)} className="relative flex h-11 w-11 items-center justify-center rounded-full border border-hairline transition hover:border-ink" aria-label={`Shopping bag, ${count} items`}>
-              <ShoppingBag size={17} strokeWidth={1.25} />
-              <AnimatePresence>
-                {count > 0 && (
-                  <motion.span key={count} initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold px-1 text-[10px] font-semibold text-espresso">
-                    {count}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </button>
             <Magnetic className="hidden sm:inline-block">
               <button onClick={() => openBooking()} className="btn-pill btn-dark">
                 Book Appointment
               </button>
             </Magnetic>
+            <NotificationBell />
+            <ProfileMenu />
             <button onClick={() => setMobileMenu(!mobileMenu)} className="flex h-11 w-11 items-center justify-center rounded-full border border-hairline xl:hidden" aria-label="Menu">
               {mobileMenu ? <X size={17} strokeWidth={1.25} /> : <Menu size={17} strokeWidth={1.25} />}
             </button>

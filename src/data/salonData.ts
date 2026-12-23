@@ -18,14 +18,6 @@ export const PHOTO = {
   bride: '1519741497674-611481863552',
   salonInterior: '1600948836101-f9ffda59d250',
   salonInterior2: '1560066984-138dadb4c035',
-  oilDropper: '1617897903246-719242758050',
-  creamTube: '1620916566398-39f1143ab7be',
-  creamSwirl: '1609097164673-7cfafb51b926',
-  oilGuaSha: '1600428877878-1a0fd85beda8',
-  botanicals: '1612817288484-6f916006741a',
-  serumGold: '1576426863848-c21f53c60b19',
-  pinkProducts: '1583209814683-c023dd293cc6',
-  clayMask: '1626783416763-67a92e5e7266',
   portrait1: '1494790108377-be9c29b29330',
   portrait2: '1438761681033-6461ffad8d80',
   portrait3: '1544005313-94ddf0286df2',
@@ -65,13 +57,16 @@ export type Service = {
   addOn?: boolean
 }
 
-export const SERVICE_CATEGORIES = [
-  { id: 'manicure', label: 'Signature Manicures', blurb: 'Precision shaping, cuticle artistry and a mirror-finish that lasts.' },
-  { id: 'pedicure', label: 'Luxury Spa Pedicures', blurb: 'Warm stone, botanical soaks and unhurried massage rituals.' },
-  { id: 'extensions', label: 'Gel-X & Sculpted Extensions', blurb: 'Weightless length, sculpted to your nail bed and lifestyle.' },
-  { id: 'art', label: 'Bespoke Nail Art', blurb: 'Hand-painted, tiered by intricacy. Bring your inspiration.' },
-  { id: 'addons', label: 'Add-Ons & Hand Treatments', blurb: 'Finishing touches that elevate any ritual.' },
-] as const
+/** `photo` is an Unsplash id, or a data-URL once the owner uploads their own. */
+export type ServiceCategory = { id: string; label: string; blurb: string; photo: string }
+
+export const SERVICE_CATEGORIES: ServiceCategory[] = [
+  { id: 'manicure', label: 'Signature Manicures', blurb: 'Precision shaping, cuticle artistry and a mirror-finish that lasts.', photo: PHOTO.nailPinkNude },
+  { id: 'pedicure', label: 'Luxury Spa Pedicures', blurb: 'Warm stone, botanical soaks and unhurried massage rituals.', photo: PHOTO.pedicure },
+  { id: 'extensions', label: 'Gel-X & Sculpted Extensions', blurb: 'Weightless length, sculpted to your nail bed and lifestyle.', photo: PHOTO.nailInProgress },
+  { id: 'art', label: 'Bespoke Nail Art', blurb: 'Hand-painted, tiered by intricacy. Bring your inspiration.', photo: PHOTO.nailDarkArt },
+  { id: 'addons', label: 'Add-Ons & Hand Treatments', blurb: 'Finishing touches that elevate any ritual.', photo: PHOTO.handMassage },
+]
 
 export const SERVICES: Service[] = [
   // Manicures
@@ -96,8 +91,6 @@ export const SERVICES: Service[] = [
   { id: 'o-repair', category: 'addons', name: 'Single Nail Repair', minutes: 10, price: 8, description: 'Silk-wrap or builder repair for a break or tear.', products: ['Silk Fibre'], addOn: true },
   { id: 'o-paraffin', category: 'addons', name: 'Warm Oil & Stone Massage', minutes: 15, price: 18, description: 'An extended hand or foot massage with warmed camellia oil.', products: ['Camellia Oil'], addOn: true },
 ]
-
-export const serviceById = (id: string) => SERVICES.find((s) => s.id === id)
 
 /* ------------------------------------------------------------------ */
 /*  Artists                                                            */
@@ -203,21 +196,9 @@ export const PROMOS = [
 ]
 
 export const MEMBERSHIPS = [
-  { id: 'essential', name: 'Essential Ritual', price: 59, perks: ['One Atelier Manicure monthly', '10% off retail', 'Priority waitlist'] },
-  { id: 'signature', name: 'Signature Ritual', price: 119, perks: ['Gel manicure + classic pedicure monthly', '15% off add-ons & retail', 'Complimentary nail art Tier 1', 'Birthday ritual upgrade'], featured: true },
+  { id: 'essential', name: 'Essential Ritual', price: 59, perks: ['One Atelier Manicure monthly', 'Priority waitlist'] },
+  { id: 'signature', name: 'Signature Ritual', price: 119, perks: ['Gel manicure + classic pedicure monthly', '15% off add-ons', 'Complimentary nail art Tier 1', 'Birthday ritual upgrade'], featured: true },
   { id: 'couture', name: 'Couture Ritual', price: 189, perks: ['Unlimited infills (2/mo)', 'Monthly couture art', '20% off everything', 'Private suite access'] },
-]
-
-/* ------------------------------------------------------------------ */
-/*  Boutique                                                           */
-/* ------------------------------------------------------------------ */
-export type Product = { id: string; name: string; subtitle: string; price: number; photo: string; gallery: string[]; notes: { title: string; body: string }[] }
-
-export const PRODUCTS: Product[] = [
-  { id: 'oil', name: 'Cuticle Oil Elixir', subtitle: 'Camellia · Jojoba · Vitamin E · 15 ml', price: 32, photo: PHOTO.oilDropper, gallery: [PHOTO.oilDropper, PHOTO.oilGuaSha, PHOTO.botanicals], notes: [{ title: 'Cold-pressed blend', body: 'Camellia and jojoba oils absorb in seconds — no greasy film.' }, { title: 'Glass dropper', body: 'Precise single-drop dosing for each nail fold.' }, { title: 'Brushed gold collar', body: 'Refillable, recyclable and made to be displayed.' }] },
-  { id: 'presson', name: 'Luxury Press-On Set', subtitle: '24 hand-painted soft-gel tips · Almond', price: 58, photo: PHOTO.nailSoftPink, gallery: [PHOTO.nailSoftPink, PHOTO.nailPinkNude, PHOTO.nailGreyMinimal], notes: [{ title: 'Hand-painted', body: 'Each set is finished by our artists in-studio.' }, { title: 'Reusable', body: 'Wear up to three times with the included adhesive tabs.' }, { title: '12 sizes', body: 'A perfect fit for every nail bed, included.' }] },
-  { id: 'serum', name: 'Hydrating Hand Serum', subtitle: 'Ceramides · Hyaluronic · Rose · 75 ml', price: 38, photo: PHOTO.serumGold, gallery: [PHOTO.serumGold, PHOTO.oilGuaSha, PHOTO.creamSwirl], notes: [{ title: 'Ceramide complex', body: 'Rebuilds the moisture barrier after sanitiser and soak.' }, { title: 'Non-greasy', body: 'Silk finish — touch your phone right after.' }, { title: 'Soft-touch tube', body: 'Fully recyclable aluminium-free packaging.' }] },
-  { id: 'mask', name: 'Botanical Hand Mask', subtitle: 'Shea · Oat · Neroli · 100 ml', price: 44, photo: PHOTO.creamSwirl, gallery: [PHOTO.creamSwirl, PHOTO.clayMask, PHOTO.handMassage], notes: [{ title: 'Ten-minute ritual', body: 'Massage in, slip on cotton gloves, and let the shea and oat sink in.' }, { title: 'Neroli & oat', body: 'Calms skin that is dry from washing and sanitiser.' }, { title: 'Overnight option', body: 'Apply generously before bed for a deep-repair treatment.' }] },
 ]
 
 /* ------------------------------------------------------------------ */

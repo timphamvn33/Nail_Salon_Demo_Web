@@ -1,16 +1,22 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { Award, Droplets, Leaf, ShieldCheck } from 'lucide-react'
-import { useRef } from 'react'
-import { ARTISTS, PHOTO, TESTIMONIALS } from '../../data/salonData'
+import { Award, Droplets, Leaf, Pencil, Plus, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { PHOTO, TESTIMONIALS, type Artist } from '../../data/salonData'
 import { img } from '../../lib/utils'
+import { useCurrentUser } from '../../store/useAuthStore'
 import { useBookingStore } from '../../store/useBookingStore'
+import { useCatalogStore } from '../../store/useCatalogStore'
 import { useSalon } from '../../store/useDemoStore'
+import { ArtistEditor } from '../owner/CatalogEditors'
 import { Eyebrow, Reveal, SplitHeading } from '../ui/Reveal'
 import { SafeImage } from '../ui/SafeImage'
 
 export function About() {
   const salon = useSalon()
   const openDrawer = useBookingStore((s) => s.openDrawer)
+  const { artists, deleteArtist, restoreArtists } = useCatalogStore()
+  const isOwner = useCurrentUser()?.role === 'owner'
+  const [editing, setEditing] = useState<Artist | 'new' | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const y1 = useTransform(scrollYProgress, [0, 1], ['8%', '-8%'])
@@ -81,18 +87,40 @@ export function About() {
           <p className="hidden text-xs uppercase tracking-[0.18em] text-stone sm:block">Scroll →</p>
         </div>
       </div>
+      {isOwner && (
+        <div className="mx-auto mt-6 flex max-w-[1440px] flex-wrap items-center gap-2 px-5 sm:px-8">
+          <span className="eyebrow mr-1 text-gold">Owner tools</span>
+          <button onClick={() => setEditing('new')} className="btn-pill btn-dark">
+            <Plus size={14} strokeWidth={1.25} /> Add artist
+          </button>
+          <button onClick={() => window.confirm('Replace your whole team with the original sample artists?') && restoreArtists()} className="btn-pill btn-outline">
+            <RotateCcw size={13} strokeWidth={1.25} /> Restore sample artists
+          </button>
+        </div>
+      )}
+      {artists.length === 0 && <p className="mt-10 text-center text-sm text-stone">No artists listed yet.</p>}
       <div className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 sm:px-8 xl:px-[max(2rem,calc((100vw-1440px)/2+2rem))]">
-        {ARTISTS.map((a, i) => (
+        {artists.map((a, i) => (
           <Reveal key={a.id} delay={i * 0.06} className="w-[78vw] shrink-0 snap-start sm:w-[340px]">
             <div className="group">
               <div className="relative overflow-hidden rounded-[24px]">
-                <SafeImage src={img(a.photo, 700, '&crop=faces')} alt={a.name} className="aspect-[4/5]" imgClassName="grayscale-[35%] transition duration-1000 group-hover:scale-105 group-hover:grayscale-0" />
+                <SafeImage key={a.photo.slice(-32)} src={img(a.photo, 700, '&crop=faces')} alt={a.name} className="aspect-[4/5]" imgClassName="grayscale-[35%] transition duration-1000 group-hover:scale-105 group-hover:grayscale-0" />
                 <div className="absolute inset-x-3 bottom-3 flex translate-y-3 gap-1.5 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
                   {a.portfolio.map((p, k) => (
-                    <SafeImage key={k} src={img(p, 200)} alt="" className="h-14 flex-1 rounded-xl border-2 border-alabaster" />
+                    <SafeImage key={p.slice(-32) + k} src={img(p, 200)} alt="" className="h-14 flex-1 rounded-xl border-2 border-alabaster" />
                   ))}
                 </div>
               </div>
+              {isOwner && (
+                <div className="mt-3 flex gap-2">
+                  <button onClick={() => setEditing(a)} aria-label={`Edit ${a.name}`} className="btn-pill btn-outline flex-1">
+                    <Pencil size={13} strokeWidth={1.25} /> Edit
+                  </button>
+                  <button onClick={() => window.confirm(`Delete ${a.name} from your team?`) && deleteArtist(a.id)} aria-label={`Delete ${a.name}`} className="btn-pill btn-outline flex-1">
+                    <Trash2 size={13} strokeWidth={1.25} /> Delete
+                  </button>
+                </div>
+              )}
               <div className="mt-4 flex items-start justify-between gap-3">
                 <div>
                   <p className="font-serif text-2xl">{a.name}</p>
@@ -126,6 +154,7 @@ export function About() {
           </Reveal>
         ))}
       </div>
+      {isOwner && <ArtistEditor editing={editing} onClose={() => setEditing(null)} />}
     </section>
   )
 }

@@ -4,7 +4,8 @@ import { ArrowLeft, ArrowRight, CalendarPlus, Check, ChevronLeft, ChevronRight, 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { ARTISTS, PROMO_CODES, SERVICE_CATEGORIES, SERVICES, serviceById } from '../../data/salonData'
+import { lookupPromo } from '../../store/useAuthStore'
+import { serviceById, useCatalogStore } from '../../store/useCatalogStore'
 import { cn, downloadIcs, formatPhone, hash, HOURS, hourLabel, img, minutesLabel, money, telHref } from '../../lib/utils'
 import { useBookingStore, type Guest } from '../../store/useBookingStore'
 import { useSalon } from '../../store/useDemoStore'
@@ -29,14 +30,15 @@ const fmtDate = (k: string) => fromKey(k).toLocaleDateString('en-US', { weekday:
 
 function useTotals() {
   const { serviceIds, promo } = useBookingStore()
+  const menu = useCatalogStore((s) => s.services)
   return useMemo(() => {
     const services = serviceIds.map(serviceById).filter(Boolean) as NonNullable<ReturnType<typeof serviceById>>[]
     const subtotal = services.reduce((n, s) => n + s.price, 0)
     const minutes = services.reduce((n, s) => n + s.minutes, 0)
-    const pct = promo && PROMO_CODES[promo] ? PROMO_CODES[promo].pct : 0
+    const pct = lookupPromo(promo)?.pct ?? 0
     const discount = Math.round(subtotal * pct) / 100
     return { services, subtotal, minutes, discount, total: subtotal - discount, pct }
-  }, [serviceIds, promo])
+  }, [serviceIds, promo, menu])
 }
 
 function slotsFor(dateKey: string, artistId: string | null, minutes: number) {
@@ -57,6 +59,7 @@ function slotsFor(dateKey: string, artistId: string | null, minutes: number) {
 /* ---------------- Step 1 ---------------- */
 function StepServices() {
   const { serviceIds, toggleService, lookNote } = useBookingStore()
+  const { categories, services } = useCatalogStore()
   return (
     <div className="space-y-8">
       {lookNote && (
@@ -71,11 +74,11 @@ function StepServices() {
           </button>
         </div>
       )}
-      {SERVICE_CATEGORIES.map((c) => (
+      {categories.map((c) => (
         <div key={c.id}>
           <p className="eyebrow text-stone">{c.label}</p>
           <div className="mt-3 divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-white/40">
-            {SERVICES.filter((s) => s.category === c.id).map((s) => {
+            {services.filter((s) => s.category === c.id).map((s) => {
               const on = serviceIds.includes(s.id)
               return (
                 <button key={s.id} onClick={() => toggleService(s.id)} className={cn('flex w-full items-center gap-4 px-4 py-3.5 text-left transition', on ? 'bg-gold/10' : 'hover:bg-silk/70')} aria-pressed={on}>
@@ -98,6 +101,7 @@ function StepServices() {
 /* ---------------- Step 2 ---------------- */
 function StepArtist() {
   const { artistId, setArtist } = useBookingStore()
+  const ARTISTS = useCatalogStore((s) => s.artists)
   return (
     <div className="grid gap-3">
       <button onClick={() => setArtist(null)} className={cn('flex items-center gap-4 rounded-2xl border p-4 text-left transition', artistId === null ? 'border-gold bg-gold/10' : 'border-hairline hover:border-ink/30')}>
@@ -115,7 +119,7 @@ function StepArtist() {
         return (
           <button key={a.id} onClick={() => setArtist(a.id)} className={cn('rounded-2xl border p-4 text-left transition', on ? 'border-gold bg-gold/10' : 'border-hairline hover:border-ink/30')}>
             <div className="flex items-center gap-4">
-              <SafeImage src={img(a.photo, 200, '&crop=faces')} alt={a.name} className="h-14 w-14 shrink-0 rounded-full" />
+              <SafeImage key={a.photo.slice(-32)} src={img(a.photo, 200, '&crop=faces')} alt={a.name} className="h-14 w-14 shrink-0 rounded-full" />
               <div className="min-w-0 flex-1">
                 <p className="font-serif text-xl leading-tight">{a.name}</p>
                 <p className="text-xs text-stone">{a.title}</p>
@@ -258,13 +262,14 @@ function StepDetails({ onValid, formId }: { onValid: (g: Guest) => void; formId:
   const apply = () => {
     const c = code.trim().toUpperCase()
     if (!c) return
-    if (PROMO_CODES[c]) {
+    const found = lookupPromo(c)
+    if (found) {
       setPromo(c)
       setCode(c)
       setCodeErr('')
-      toast({ title: `${c} applied`, body: PROMO_CODES[c].label, tone: 'gold' })
+      toast({ title: `${c} applied`, body: found.label, tone: 'gold' })
     } else {
-      setCodeErr('That code isn’t recognised. Try VELVET15.')
+      setCodeErr('That code isn’t recognised or has expired.')
     }
   }
 
@@ -366,7 +371,7 @@ function StepDetails({ onValid, formId }: { onValid: (g: Guest) => void; formId:
           )}
         </div>
         {codeErr && <p className="mt-1.5 text-xs text-[#A2484F]">{codeErr}</p>}
-        {promo && <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#4E6B3D]"><Check size={12} strokeWidth={1.75} /> {PROMO_CODES[promo]?.label} — saving {money(totals.discount)}</p>}
+        {promo && <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#4E6B3D]"><Check size={12} strokeWidth={1.75} /> {lookupPromo(promo)?.label} — saving {money(totals.discount)}</p>}
       </div>
 
       <div className="space-y-1.5 border-t border-hairline pt-4 text-sm">
@@ -397,7 +402,7 @@ function Confirmation() {
   const { confirmation, closeDrawer, reset } = useBookingStore()
   const salon = useSalon()
   if (!confirmation) return null
-  const artist = ARTISTS.find((a) => a.id === confirmation.artistId)
+  const artist = useCatalogStore((s) => s.artists).find((a) => a.id === confirmation.artistId)
   const services = confirmation.serviceIds.map(serviceById).filter(Boolean)
   const start = fromKey(confirmation.date)
   const [h, m] = confirmation.time.split(':').map(Number)
@@ -506,7 +511,7 @@ export function BookingDrawer() {
   const { open, step, setStep, closeDrawer, serviceIds, artistId, date, time, confirm, lookNote, setGuest, promo } = store
   const salon = useSalon()
   const totals = useTotals()
-  const artist = ARTISTS.find((a) => a.id === artistId)
+  const artist = useCatalogStore((s) => s.artists).find((a) => a.id === artistId)
 
   const canNext = step === 1 ? serviceIds.length > 0 : step === 2 ? true : step === 3 ? !!(date && time) : true
 

@@ -1,6 +1,6 @@
-import { ARTICLES, ARTISTS } from '../../data/salonData'
 import { img } from '../../lib/utils'
 import { useBookingStore } from '../../store/useBookingStore'
+import { useCatalogStore } from '../../store/useCatalogStore'
 import { useSalon } from '../../store/useDemoStore'
 import { useUIStore } from '../../store/useUIStore'
 import { Modal } from '../ui/Overlay'
@@ -10,6 +10,7 @@ export function ArticleModal() {
   const { articleId, setArticle } = useUIStore()
   const openDrawer = useBookingStore((s) => s.openDrawer)
   const salon = useSalon()
+  const { articles: ARTICLES, artists: ARTISTS } = useCatalogStore()
   const a = ARTICLES.find((x) => x.id === articleId)
   const author = a ? ARTISTS.find((x) => x.name === a.author) : null
   const others = ARTICLES.filter((x) => x.id !== articleId)
@@ -51,9 +52,9 @@ export function ArticleModal() {
               </button>
             </div>
             <div className="mt-12">
-              <p className="eyebrow text-stone">Continue reading</p>
+              {others.length > 0 && <p className="eyebrow text-stone">Continue reading</p>}
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                {others.map((o) => (
+                {others.slice(0, 4).map((o) => (
                   <button key={o.id} onClick={() => setArticle(o.id)} className="group flex items-center gap-4 text-left">
                     <SafeImage src={img(o.photo, 240)} alt={o.title} className="h-20 w-20 shrink-0 rounded-2xl" />
                     <span className="font-serif text-lg leading-tight transition group-hover:text-gold">{o.title}</span>

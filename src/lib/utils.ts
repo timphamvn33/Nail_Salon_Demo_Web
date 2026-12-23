@@ -32,7 +32,7 @@ export const minutesLabel = (m: number) => {
 }
 
 export const img = (id: string, w = 1200, extra = '') =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=78${extra}`
+  /^(data:|https?:)/.test(id) ? id : `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=78${extra}`
 
 /** Deterministic hash used for pseudo-random slot availability. */
 export const hash = (s: string) => {
@@ -139,3 +139,30 @@ export const downloadIcs = (o: { title: string; start: Date; minutes: number; lo
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+/** Reads an image file and returns a downscaled JPEG data-URL (keeps localStorage small). */
+export const imageToDataUrl = (file: File, maxW = 1400, quality = 0.78): Promise<string> =>
+  new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) return reject(new Error('Please choose an image file.'))
+    const url = URL.createObjectURL(file)
+    const im = new Image()
+    im.onload = () => {
+      const k = Math.min(1, maxW / im.width)
+      const c = document.createElement('canvas')
+      c.width = Math.round(im.width * k)
+      c.height = Math.round(im.height * k)
+      const ctx = c.getContext('2d')!
+      ctx.fillStyle = '#fff' // transparent PNGs would otherwise turn black as JPEG
+      ctx.fillRect(0, 0, c.width, c.height)
+      ctx.drawImage(im, 0, 0, c.width, c.height)
+      URL.revokeObjectURL(url)
+      resolve(c.toDataURL('image/jpeg', quality))
+    }
+    im.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('That image could not be read.'))
+    }
+    im.src = url
+  })
+
+export const daysLeft = (endsOn: string) => Math.max(0, Math.ceil((new Date(endsOn + 'T23:59:59').getTime() - Date.now()) / 864e5))

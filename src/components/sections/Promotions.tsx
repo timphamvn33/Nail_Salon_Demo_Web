@@ -1,17 +1,23 @@
 import { motion } from 'framer-motion'
-import { Check, Copy, Crown, Gift } from 'lucide-react'
+import { Check, Copy, Crown, Gift, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { MEMBERSHIPS, PROMOS } from '../../data/salonData'
 import { cn, copyText, money } from '../../lib/utils'
+import { isExpired, useAuthStore, useCurrentUser } from '../../store/useAuthStore'
 import { useBookingStore } from '../../store/useBookingStore'
 import { useSalon } from '../../store/useDemoStore'
 import { toast } from '../../store/useUIStore'
 import { Eyebrow, Reveal, SplitHeading } from '../ui/Reveal'
+import { VoucherCard } from '../vouchers/VoucherCard'
 
 export function Promotions() {
   const salon = useSalon()
   const openDrawer = useBookingStore((s) => s.openDrawer)
   const [copied, setCopied] = useState<string | null>(null)
+  const user = useCurrentUser()
+  const setEditVoucherId = useAuthStore((s) => s.setEditVoucherId)
+  // Clients see live vouchers only; the owner also keeps their expired ones so they can renew them.
+  const vouchers = useAuthStore((s) => s.vouchers).filter((v) => !isExpired(v) || v.ownerId === user?.id)
 
   const copy = async (code: string) => {
     await copyText(code)
@@ -28,7 +34,39 @@ export function Promotions() {
           <SplitHeading text="Offers worth savouring." italic={['savouring.']} className="display mx-auto mt-6 text-[clamp(2.6rem,5.4vw,5rem)]" />
         </div>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
+        {vouchers.length > 0 && (
+        <div className="mt-14 flex flex-wrap justify-center gap-5">
+          {vouchers.map((v) => (
+            <div key={v.id} className="flex w-full flex-col md:w-[calc((100%-2.5rem)/3)]">
+              <VoucherCard {...v} className="flex-1" />
+              {isExpired(v) && <p className="mt-2 text-center text-xs text-[#A2484F]">Expired. Clients can’t see this one.</p>}
+              <div className="mt-3 flex gap-2">
+                <button onClick={() => copy(v.code)} className="btn-pill btn-outline flex-1">
+                  {copied === v.code ? <Check size={13} strokeWidth={1.5} /> : <Copy size={13} strokeWidth={1.25} />}
+                  {copied === v.code ? 'Copied' : 'Copy Code'}
+                </button>
+                <button
+                  disabled={isExpired(v)}
+                  onClick={() => {
+                    openDrawer({ promo: v.code })
+                    toast({ title: 'Offer claimed', body: `${v.code} will be applied at checkout.`, tone: 'gold' })
+                  }}
+                  className="btn-pill btn-dark flex-1 disabled:opacity-40"
+                >
+                  Claim Offer
+                </button>
+              </div>
+              {user?.role === 'owner' && v.ownerId === user.id && (
+                <button onClick={() => setEditVoucherId(v.id)} className="btn-pill btn-outline mt-2 w-full">
+                  <Pencil size={13} strokeWidth={1.25} /> Edit voucher
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+        )}
+
+        <div className={cn('grid gap-5 md:grid-cols-3', vouchers.length ? 'mt-5' : 'mt-14')}>
           {PROMOS.map((p, i) => (
             <Reveal key={p.id} delay={i * 0.1}>
               <motion.div whileHover={{ y: -6 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className={cn('relative flex h-full flex-col overflow-hidden rounded-[28px] p-8', p.tone === 'dark' && 'bg-espresso text-alabaster', p.tone === 'blush' && 'bg-blush/45', p.tone === 'silk' && 'border border-hairline bg-alabaster')}>

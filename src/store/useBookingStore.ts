@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { serviceById, useCatalogStore } from './useCatalogStore'
 
 export type Guest = { name: string; phone: string; email: string; notes: string }
 
@@ -59,9 +60,8 @@ export const useBookingStore = create<BookingState>()(
         const s = get()
         const fresh = s.confirmation ? { step: 1, confirmation: null, date: null, time: null, serviceIds: [] as string[], lookNote: null } : {}
         const merged = { ...s, ...fresh }
-        const serviceIds = opts?.serviceIds
-          ? Array.from(new Set([...merged.serviceIds, ...opts.serviceIds]))
-          : merged.serviceIds
+        // drop anything the owner has since removed from the menu
+        const serviceIds = Array.from(new Set([...merged.serviceIds, ...(opts?.serviceIds ?? [])])).filter((id) => serviceById(id))
         set({
           ...fresh,
           open: true,
@@ -69,7 +69,8 @@ export const useBookingStore = create<BookingState>()(
           step: opts?.serviceIds ? 1 : merged.step,
           promo: opts?.promo ?? merged.promo,
           lookNote: opts?.lookNote ?? merged.lookNote,
-          artistId: opts?.artistId !== undefined ? opts.artistId : merged.artistId,
+          // an artist who has since been removed falls back to "No Preference"
+          artistId: useCatalogStore.getState().artists.find((a) => a.id === (opts?.artistId !== undefined ? opts.artistId : merged.artistId))?.id ?? null,
         })
       },
       closeDrawer: () => set({ open: false }),

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { BookingDrawer } from './components/booking/BookingDrawer'
-import { CartDrawer } from './components/cart/CartDrawer'
+import { AuthPage } from './components/auth/AuthPage'
 import { DemoSetupModal } from './components/demo/DemoSetupModal'
 import { DemoSwitcherPill } from './components/demo/DemoSwitcherPill'
 import { AnnouncementBar } from './components/layout/AnnouncementBar'
@@ -10,7 +10,6 @@ import { SmoothScroll } from './components/layout/SmoothScroll'
 import { ArticleModal } from './components/modals/ArticleModal'
 import { LightboxModal } from './components/modals/LightboxModal'
 import { About } from './components/sections/About'
-import { Boutique } from './components/sections/Boutique'
 import { Contact } from './components/sections/Contact'
 import { Hero } from './components/sections/Hero'
 import { Journal } from './components/sections/Journal'
@@ -18,13 +17,20 @@ import { Lookbook } from './components/sections/Lookbook'
 import { Promotions } from './components/sections/Promotions'
 import { Services } from './components/sections/Services'
 import { Studio } from './components/sections/Studio'
+import { EventSpotlight } from './components/events/EventSpotlight'
+import { EventStudio } from './components/events/EventStudio'
+import { ClientDirectory } from './components/owner/ClientDirectory'
+import { OwnerDashboard, VoucherEditor } from './components/owner/OwnerDashboard'
 import { Toaster } from './components/ui/Toaster'
+import { VoucherWallet } from './components/vouchers/VoucherWallet'
 import { formatPhone } from './lib/utils'
+import { useCurrentUser } from './store/useAuthStore'
 import { SAMPLE_PRESET, useDemoStore, useSalon } from './store/useDemoStore'
 
 export default function App() {
   const salon = useSalon()
   const configured = useDemoStore((s) => !!s.salon)
+  const user = useCurrentUser()
 
   // Presenter shortcut: ?salon=Name&city=City,%20ST&address=...&phone=... (or ?demo=sample) pre-brands the site.
   useEffect(() => {
@@ -49,16 +55,16 @@ export default function App() {
   return (
     <>
       <SmoothScroll />
-      <div className={configured ? '' : 'pointer-events-none select-none blur-[2px]'} aria-hidden={!configured}>
+      <div className={configured && user ? '' : 'pointer-events-none select-none blur-[2px]'} aria-hidden={!configured || !user}>
         <AnnouncementBar />
         <Header />
         <main>
+          <EventSpotlight />
           <Hero />
           <Services />
           <Studio />
           <Lookbook />
           <Promotions />
-          <Boutique />
           <About />
           <Journal />
           <Contact />
@@ -66,11 +72,16 @@ export default function App() {
         <Footer />
       </div>
       <BookingDrawer />
-      <CartDrawer />
+      <VoucherWallet />
+      <OwnerDashboard />
+      <VoucherEditor />
+      <EventStudio />
+      <ClientDirectory />
+      <AuthPage />
       <LightboxModal />
       <ArticleModal />
-      <DemoSetupModal />
-      <DemoSwitcherPill />
+      {user && <DemoSetupModal />}
+      {user?.role === 'owner' && <DemoSwitcherPill />}
       <Toaster />
     </>
   )

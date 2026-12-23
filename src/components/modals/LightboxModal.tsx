@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight, Clock, Palette, Sparkles, Tag } from 'lucide-react'
 import { useEffect } from 'react'
-import { ARTISTS, LOOKS, lookImg } from '../../data/salonData'
+import { lookImg } from '../../data/salonData'
 import { img, minutesLabel, money } from '../../lib/utils'
+import { useCatalogStore } from '../../store/useCatalogStore'
 import { useBookingStore } from '../../store/useBookingStore'
 import { toast, useUIStore } from '../../store/useUIStore'
 import { Modal } from '../ui/Overlay'
@@ -10,9 +11,11 @@ import { SafeImage } from '../ui/SafeImage'
 export function LightboxModal() {
   const { lightboxId, setLightbox } = useUIStore()
   const openDrawer = useBookingStore((s) => s.openDrawer)
+  const LOOKS = useCatalogStore((s) => s.looks)
+  const ARTISTS = useCatalogStore((s) => s.artists)
   const idx = LOOKS.findIndex((l) => l.id === lightboxId)
   const look = idx >= 0 ? LOOKS[idx] : null
-  const artist = look ? ARTISTS.find((a) => a.id === look.artistId)! : null
+  const artist = ARTISTS.find((a) => a.id === look?.artistId)
   const nav = (d: number) => setLightbox(LOOKS[(idx + d + LOOKS.length) % LOOKS.length].id)
 
   useEffect(() => {
@@ -27,7 +30,7 @@ export function LightboxModal() {
 
   return (
     <Modal open={!!look} onClose={() => setLightbox(null)} label="Look details" className="max-w-[1080px] rounded-[28px]" dark>
-      {look && artist && (
+      {look && (
         <div className="grid md:grid-cols-[1.15fr_1fr]">
           <div className="relative">
             <SafeImage key={look.id} src={lookImg(look, 1400)} alt={look.title} className="aspect-[4/5] md:h-full md:min-h-[620px]" />
@@ -44,6 +47,7 @@ export function LightboxModal() {
             <p className="eyebrow text-gold">{look.category}</p>
             <h3 className="display mt-3 text-5xl">{look.title}</h3>
 
+            {artist && (
             <div className="mt-8 flex items-center gap-4 border-y border-hairline py-5">
               <SafeImage src={img(artist.photo, 200, '&crop=faces')} alt={artist.name} className="h-14 w-14 shrink-0 rounded-full" />
               <div>
@@ -52,6 +56,7 @@ export function LightboxModal() {
                 <p className="text-xs text-stone">{artist.title}</p>
               </div>
             </div>
+            )}
 
             <dl className="mt-6 grid gap-5">
               <div className="flex gap-3">
@@ -85,9 +90,9 @@ export function LightboxModal() {
 
             <button
               onClick={() => {
-                openDrawer({ serviceIds: look.serviceIds, lookNote: `Lookbook: “${look.title}”`, artistId: look.artistId })
+                openDrawer({ serviceIds: look.serviceIds, lookNote: `Lookbook: “${look.title}”`, artistId: artist?.id ?? null })
                 setLightbox(null)
-                toast({ title: `“${look.title}” added to your booking`, body: `${artist.name} pre-selected as your artist.`, tone: 'gold' })
+                toast({ title: `“${look.title}” added to your booking`, body: artist ? `${artist.name} pre-selected as your artist.` : 'Pick a time in the booking drawer.', tone: 'gold' })
               }}
               className="btn-pill btn-dark mt-auto w-full pt-[0.85rem]"
               style={{ marginTop: 36 }}

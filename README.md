@@ -22,7 +22,7 @@ npm run preview    # serve the production build
    - `/?demo=sample`
    - `/?salon=Maison%20Lumi%C3%A8re&city=Austin,%20TX&address=88%20Congress%20Ave,%20Austin,%20TX%2078701&phone=5125550142`
 
-Settings, the booking draft and the cart persist in `localStorage`.
+Settings and the booking draft persist in `localStorage`.
 
 ## What's inside
 
@@ -33,7 +33,6 @@ Settings, the booking draft and the cart persist in `localStorage`.
 | Services | Tabbed menu with durations, prices and product callouts; **Select & Book** |
 | Lookbook | Filterable masonry grid with a lightbox showing artist, shades, duration and tier; **Book This Exact Design** |
 | Offers | Copy-code and claim-in-booking promos (VELVET15, HAPPYHOUR10, BRIDAL20) plus membership tiers |
-| Boutique (2D) | Photo gallery per product with thumbnails, a "Bottled for [Salon]" chip and detail notes; bag, then simulated checkout |
 | About / Artists / Journal | Parallax story, artist carousel, testimonials, three full articles |
 | Contact | Map of the entered address, live open/closed status, inquiry form, newsletter |
 | Booking drawer | Services, then artist, then calendar and time slots, then details with promo code; confirmation receipt and `.ics` calendar download |
@@ -44,8 +43,7 @@ Settings, the booking draft and the cart persist in `localStorage`.
 src/
   store/useDemoStore.ts        salon metadata (persisted) + useSalon() helper
   store/useBookingStore.ts     booking drawer state (persisted)
-  store/useCartStore.ts        boutique bag (persisted)
-  data/salonData.ts            services, artists, shades, looks, promos, products, articles
+  data/salonData.ts            services, artists, shades, looks, promos, articles
   components/demo/             DemoSetupModal, DemoSwitcherPill
   components/three/            HeroBottle, LazyCanvas, textures (3D is used in the hero only)
   components/studio/           NailStudio2D (photo + SVG nail overlay)
@@ -59,6 +57,5 @@ src/
   on devices without WebGL. Lighting is generated locally (no HDRI download).
 - All photography comes from Unsplash. Every image ID was checked, and images fall back to a
   monogram tile if one ever fails to load.
-- Checkout is simulated. It collects no payment details and charges nothing.
 - The full spec and the log of client-requested changes live in `.claude/skills/lexury-nail-salon-demo/SKILL.md`.
 - `@react-three/postprocessing` was left out on purpose, to keep the demo smooth on laptops and phones.
