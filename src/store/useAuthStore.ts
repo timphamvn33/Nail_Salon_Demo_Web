@@ -292,14 +292,18 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'salon-demo-auth',
-      version: 2,
+      version: 3,
       // browsers with data saved before the sample clients existed get them added once
       migrate: (saved, version) => {
         const s = saved as AuthState
         const users = version < 1 ? [...(s.users ?? []), ...SAMPLE_CLIENTS.filter((c) => !s.users?.some((u) => u.email === c.email))] : (s.users ?? [])
         // the demo salon was renamed; carry saved accounts, vouchers, events and notices over
-        const rename = <T extends { shopName?: string; name?: string }>(x: T): T =>
-          x.shopName === 'Atelier Vernis' ? { ...x, shopName: 'Nail Expression & Spa', ...(x.name === 'Atelier Vernis' && { name: 'Nail Expression & Spa' }) } : x
+        const rename = <T extends { shopName?: string; name?: string; address?: string; phone?: string }>(x: T): T => ({
+          ...x,
+          ...(x.shopName === 'Atelier Vernis' && { shopName: 'Nail Expression & Spa' }),
+          ...(x.name === 'Atelier Vernis' && { name: 'Nail Expression & Spa' }),
+          ...(x.address === '123 Luxury Ave, Suite 200, Warner Robins, GA 31088' && { address: '3259 Inner Perimeter Rd, Valdosta, GA 31602', ...(x.phone === '(478) 555-0199' && { phone: '(229) 244-1008' }) }),
+        })
         return { ...s, users: users.map(rename), vouchers: (s.vouchers ?? []).map(rename), events: (s.events ?? []).map(rename), notifications: (s.notifications ?? []).map(rename) }
       },
       partialize: (s) => ({ users: s.users, currentId: s.currentId, vouchers: s.vouchers, notifications: s.notifications, events: s.events, emails: s.emails }),

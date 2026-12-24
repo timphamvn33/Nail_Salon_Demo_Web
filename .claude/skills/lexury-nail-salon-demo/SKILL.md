@@ -150,3 +150,4 @@ Record every change the client asks for here and in the relevant section above.
 - **2026-12-23: Voucher audience.** The voucher editor has "Who can use it": Everyone, Members only (any account) or Birthday treat (member, during their birthday month). Guests and ineligible members see the card greyed out with the code masked; booking rejects the code (`voucherLock` in `useAuthStore`).
 - **Presenter extras (keep):** a "Recent clients" one-tap list in the setup modal, and pre-branded URLs (`?demo=sample` or `?salon=…&city=…&address=…&phone=…`) that skip the modal.
 - **2026-12-23: Sample salon renamed to "Nail Expression & Spa"** (sample preset, demo owner account and placeholders).
+- **2026-12-23: Sample address and phone changed** to 3259 Inner Perimeter Rd, Valdosta, GA 31602 and (229) 244-1008.

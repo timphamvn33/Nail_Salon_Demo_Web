@@ -148,12 +148,12 @@ export function DemoSetupModal() {
                 </Field>
                 <div className="grid gap-6 sm:grid-cols-2">
                   <Field icon={<MapPin size={15} strokeWidth={1.25} />} label="City & State" error={errors.cityState?.message}>
-                    <input className="lux-input" placeholder="e.g. Warner Robins, GA" autoComplete="off" {...register('cityState')} />
+                    <input className="lux-input" placeholder="e.g. Valdosta, GA" autoComplete="off" {...register('cityState')} />
                   </Field>
                   <Field icon={<Phone size={15} strokeWidth={1.25} />} label="Phone Number" error={errors.phone?.message}>
                     <input
                       className="lux-input"
-                      placeholder="(478) 555-0199"
+                      placeholder="(229) 244-1008"
                       inputMode="tel"
                       autoComplete="off"
                       {...phoneReg}
@@ -165,7 +165,7 @@ export function DemoSetupModal() {
                   </Field>
                 </div>
                 <Field icon={<MapPin size={15} strokeWidth={1.25} />} label="Full Street Address" error={errors.address?.message}>
-                  <input className="lux-input" placeholder="e.g. 123 Luxury Ave, Suite 200, Warner Robins, GA 31088" autoComplete="off" {...register('address')} />
+                  <input className="lux-input" placeholder="e.g. 3259 Inner Perimeter Rd, Valdosta, GA 31602" autoComplete="off" {...register('address')} />
                 </Field>
               </div>
 

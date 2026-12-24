@@ -46,7 +46,7 @@ const welcome = (u: User) => {
 }
 
 const DEMO = {
-  owner: { role: 'owner', shopName: 'Nail Expression & Spa', address: '123 Luxury Ave, Suite 200, Warner Robins, GA 31088', phone: '(478) 555-0199', email: 'owner@demo.com', birthday: '1988-04-12', password: 'demo1234' },
+  owner: { role: 'owner', shopName: 'Nail Expression & Spa', address: '3259 Inner Perimeter Rd, Valdosta, GA 31602', phone: '(229) 244-1008', email: 'owner@demo.com', birthday: '1988-04-12', password: 'demo1234' },
   client: { role: 'client', name: 'Mia Laurent', email: 'client@demo.com', birthday: '1994-09-03', phone: '(478) 555-0142', password: 'demo1234' },
 } satisfies Record<string, SignUpData>
 
@@ -191,7 +191,7 @@ function PhoneInput({ reg }: { reg: ReturnType<ReturnType<typeof useForm<{ phone
   return (
     <input
       className="lux-input"
-      placeholder="(478) 555-0199"
+      placeholder="(229) 244-1008"
       inputMode="tel"
       autoComplete="tel"
       {...reg}
@@ -261,7 +261,7 @@ function OwnerForm() {
       </div>
       <div className="sm:col-span-2">
         <Field label="Shop address" error={errors.address?.message}>
-          <input className="lux-input" autoComplete="street-address" placeholder="123 Luxury Ave, Suite 200, Warner Robins, GA 31088" {...register('address')} />
+          <input className="lux-input" autoComplete="street-address" placeholder="3259 Inner Perimeter Rd, Valdosta, GA 31602" {...register('address')} />
         </Field>
       </div>
       <Field label="Shop phone" error={errors.phone?.message}>
