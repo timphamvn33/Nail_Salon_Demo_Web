@@ -10,7 +10,7 @@ export type SalonInfo = {
 }
 
 export const SAMPLE_PRESET: SalonInfo = {
-  name: 'Atelier Vernis',
+  name: 'Nail Expression & Spa',
   cityState: 'Warner Robins, GA',
   address: '123 Luxury Ave, Suite 200, Warner Robins, GA 31088',
   phone: '(478) 555-0199',
@@ -40,7 +40,17 @@ export const useDemoStore = create<DemoState>()(
       closeModal: () => set({ modalOpen: false }),
       removeRecent: (name) => set({ recent: get().recent.filter((r) => r.name !== name) }),
     }),
-    { name: 'salon-demo-config', partialize: (s) => ({ salon: s.salon, recent: s.recent }) },
+    {
+      name: 'salon-demo-config',
+      partialize: (s) => ({ salon: s.salon, recent: s.recent }),
+      version: 1,
+      // browsers that saved the old sample name get the new one
+      migrate: (saved) => {
+        const s = saved as DemoState
+        const rename = (x: SalonInfo) => (x.name === 'Atelier Vernis' ? { ...x, name: SAMPLE_PRESET.name } : x)
+        return { ...s, salon: s.salon && rename(s.salon), recent: (s.recent ?? []).map(rename) }
+      },
+    },
   ),
 )
 

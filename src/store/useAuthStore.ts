@@ -292,11 +292,15 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'salon-demo-auth',
-      version: 1,
+      version: 2,
       // browsers with data saved before the sample clients existed get them added once
       migrate: (saved, version) => {
         const s = saved as AuthState
-        return version < 1 ? { ...s, users: [...(s.users ?? []), ...SAMPLE_CLIENTS.filter((c) => !s.users?.some((u) => u.email === c.email))] } : s
+        const users = version < 1 ? [...(s.users ?? []), ...SAMPLE_CLIENTS.filter((c) => !s.users?.some((u) => u.email === c.email))] : (s.users ?? [])
+        // the demo salon was renamed; carry saved accounts, vouchers, events and notices over
+        const rename = <T extends { shopName?: string; name?: string }>(x: T): T =>
+          x.shopName === 'Atelier Vernis' ? { ...x, shopName: 'Nail Expression & Spa', ...(x.name === 'Atelier Vernis' && { name: 'Nail Expression & Spa' }) } : x
+        return { ...s, users: users.map(rename), vouchers: (s.vouchers ?? []).map(rename), events: (s.events ?? []).map(rename), notifications: (s.notifications ?? []).map(rename) }
       },
       partialize: (s) => ({ users: s.users, currentId: s.currentId, vouchers: s.vouchers, notifications: s.notifications, events: s.events, emails: s.emails }),
     },

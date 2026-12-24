@@ -40,7 +40,7 @@ The design aesthetic must rival Awwwards-winning luxury beauty brands (blending 
 1. **Initial Gatekeeper Modal (Pre-Load Overlay):**
    - When the app first loads (and no saved config exists in `localStorage`), blur/lock the background and display a luxury, glassmorphic **"Personalize Your Salon Demo"** modal.
    - Include clean, validated input fields with helpful placeholders:
-     - **Salon Name** (e.g., *Atelier Vernis*)
+     - **Salon Name** (e.g., *Nail Expression & Spa*)
      - **City & State** (e.g., *Warner Robins, GA*)
      - **Full Street Address** (e.g., *123 Luxury Ave, Suite 200, Warner Robins, GA 31088*)
      - **Phone Number** (auto-formatted, e.g., *(478) 555-0199*)
@@ -149,3 +149,4 @@ Record every change the client asks for here and in the relevant section above.
 - **2026-12-23: Menu page, Nail Designs page, QR flow, mobile fixes.** Tabs Home / Menu / Nail Designs (hash routes, `src/lib/route.ts`). Menu = framed dark price sheets per category from the editable catalog (layout reference: a light page with one sheet per section and a floating Book button). The QR code links to `?src=qr`: menu first plus an optional "You're part of our family" sign-up. **The login gate is gone:** direct visitors see Home and use "Sign in" (this overrides the login-page gate above).
 - **2026-12-23: Voucher audience.** The voucher editor has "Who can use it": Everyone, Members only (any account) or Birthday treat (member, during their birthday month). Guests and ineligible members see the card greyed out with the code masked; booking rejects the code (`voucherLock` in `useAuthStore`).
 - **Presenter extras (keep):** a "Recent clients" one-tap list in the setup modal, and pre-branded URLs (`?demo=sample` or `?salon=…&city=…&address=…&phone=…`) that skip the modal.
+- **2026-12-23: Sample salon renamed to "Nail Expression & Spa"** (sample preset, demo owner account and placeholders).

@@ -46,7 +46,7 @@ const welcome = (u: User) => {
 }
 
 const DEMO = {
-  owner: { role: 'owner', shopName: 'Atelier Vernis', address: '123 Luxury Ave, Suite 200, Warner Robins, GA 31088', phone: '(478) 555-0199', email: 'owner@demo.com', birthday: '1988-04-12', password: 'demo1234' },
+  owner: { role: 'owner', shopName: 'Nail Expression & Spa', address: '123 Luxury Ave, Suite 200, Warner Robins, GA 31088', phone: '(478) 555-0199', email: 'owner@demo.com', birthday: '1988-04-12', password: 'demo1234' },
   client: { role: 'client', name: 'Mia Laurent', email: 'client@demo.com', birthday: '1994-09-03', phone: '(478) 555-0142', password: 'demo1234' },
 } satisfies Record<string, SignUpData>
 
@@ -256,7 +256,7 @@ function OwnerForm() {
     >
       <div className="sm:col-span-2">
         <Field label="Shop name" error={errors.shopName?.message}>
-          <input className="lux-input" placeholder="Atelier Vernis" {...register('shopName')} />
+          <input className="lux-input" placeholder="Nail Expression & Spa" {...register('shopName')} />
         </Field>
       </div>
       <div className="sm:col-span-2">

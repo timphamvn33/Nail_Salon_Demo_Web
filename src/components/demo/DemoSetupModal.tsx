@@ -144,7 +144,7 @@ export function DemoSetupModal() {
 
               <div className="mt-8 grid gap-6">
                 <Field icon={<Building2 size={15} strokeWidth={1.25} />} label="Salon Name" error={errors.name?.message}>
-                  <input className="lux-input" placeholder="e.g. Atelier Vernis" autoComplete="off" {...register('name')} />
+                  <input className="lux-input" placeholder="e.g. Nail Expression & Spa" autoComplete="off" {...register('name')} />
                 </Field>
                 <div className="grid gap-6 sm:grid-cols-2">
                   <Field icon={<MapPin size={15} strokeWidth={1.25} />} label="City & State" error={errors.cityState?.message}>
